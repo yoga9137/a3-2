@@ -1,0 +1,16 @@
+digraph a {
+  graph [rankdir=LR, compound=true, fontname="Noto Sans CJK KR", fontsize=15, nodesep=0.55, ranksep=0.95, pad=0.35, bgcolor=white];
+  node [shape=box, style="rounded,filled", fillcolor=white, color="#475569", fontname="Noto Sans CJK KR", fontsize=13, margin="0.2,0.12"];
+  edge [color="#1d4ed8", penwidth=1.8, fontname="Noto Sans CJK KR", fontsize=12];
+  user [label="외부 사용자\n(브라우저)"]; me [label="관리자\n(내 IP만)"];
+  subgraph cluster_r { label="AWS 서울 리전 ap-northeast-2"; color="#94a3b8"; style=dashed;
+    subgraph cluster_v { label="VPC 10.0.0.0/16"; color="#7c3aed"; style=solid;
+      igw [label="Internet Gateway", fillcolor="#ede9fe"];
+      rt [label="Route Table\n10.0.0.0/16 → local\n0.0.0.0/0 → IGW", fillcolor="#f1f5f9"];
+      subgraph cluster_s { label="Public Subnet 10.0.1.0/24"; color="#16a34a"; style="filled"; fillcolor="#f0fdf4";
+        subgraph cluster_g { label="Security Group\n80 ← 0.0.0.0/0\n22 ← 내 IP/32"; color="#dc2626"; style="dashed,filled"; fillcolor=white;
+          ec2 [label="EC2 t3.micro\nUbuntu + Nginx\n공인 IP 있음", fillcolor="#ffedd5"]; } } } }
+  user -> igw [label="HTTP 80"]; me -> igw [label="SSH 22", color="#dc2626"];
+  igw -> rt [dir=none, style=dotted, color="#64748b"]; igw -> ec2 [label="허용된 포트만 통과", lhead=cluster_g];
+  rt -> ec2 [label="서브넷에 연결", style=dotted, color="#64748b", lhead=cluster_s, dir=none];
+}
